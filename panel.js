@@ -284,7 +284,7 @@ async function create({ name, preset, version, count = 1, ram = '2G', port = 255
   if (!validName(name)) throw new Refused('Nazwa: litery, cyfry, _ i -')
   if (!PRESETS[preset]) throw new Refused('Nie ma takiego presetu')
   if (!Number.isInteger(count) || count < 1 || count > 50) throw new Refused('Liczba serwerów: od 1 do 50')
-  if (!/^\d{1,3}[MG]$/.test(ram)) throw new Refused('RAM np. 2G albo 512M')
+  if (!/^\d{1,5}[MG]$/.test(ram)) throw new Refused('RAM np. 2G albo 512M')
   if (!Number.isInteger(port) || port < 1024 || port + count > 65536) throw new Refused('Zły port')
   if (preset !== 'wlasny' && preset !== 'velocity' && !eula) throw new Refused('Zaznacz akceptację EULA Minecrafta')
   const ids = count === 1 ? [name] : Array.from({ length: count }, (_, i) => `${name}${i + 1}`)
@@ -561,7 +561,7 @@ async function importServer(req, name) {
     if (fs.readdirSync(folder, { recursive: true }).some(f => fs.lstatSync(path.join(folder, f)).isSymbolicLink())) throw new Refused('Archiwum ma skróty (symlinki), nie importuję')
     // z cudzego panel.json zostaje tylko to, co nie uruchamia dowolnych programow ani komend
     const theirs = readJson(path.join(folder, 'panel.json'), {})
-    const safe = Object.fromEntries(Object.entries({ preset: PRESETS[theirs.preset] ? theirs.preset : 'wlasny', version: String(theirs.version || '').replace(/[^A-Za-z0-9._-]/g, ''), ram: /^\d{1,3}[MG]$/.test(theirs.ram) ? theirs.ram : '2G' }))
+    const safe = Object.fromEntries(Object.entries({ preset: PRESETS[theirs.preset] ? theirs.preset : 'wlasny', version: String(theirs.version || '').replace(/[^A-Za-z0-9._-]/g, ''), ram: /^\d{1,5}[MG]$/.test(theirs.ram) ? theirs.ram : '2G' }))
     fs.writeFileSync(path.join(folder, 'panel.json'), JSON.stringify(safe, null, 1))
     fs.renameSync(folder, dirOf(name))
   } finally { fs.rmSync(temp, { recursive: true, force: true }) }
@@ -1097,7 +1097,7 @@ async function handle(req, res) {
   if (post && what === 'settings') {
     const { ram, java, version, autostart, autorestart, backupAt, restartAt, keep, every, commands, quick, welcome } = await body(req)
     for (const t of [backupAt, restartAt]) if (t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Refused('Godzina w formacie 04:00')
-    if (!/^\d{1,3}[MG]$/.test(ram)) throw new Refused('RAM np. 2G albo 512M')
+    if (!/^\d{1,5}[MG]$/.test(ram)) throw new Refused('RAM np. 2G albo 512M')
     if (version && !/^[A-Za-z0-9._-]{1,30}$/.test(version)) throw new Refused('Zła wersja')
     const cfg = config(id)
     // sciezka do javy to dowolny program na komputerze, wiec tylko admin
@@ -1183,7 +1183,7 @@ server.listen(PORT, () => {
 function shutdown() {
   for (const id of state.keys()) stopServer(id)
   const wait = setInterval(() => { if (![...state.values()].some(s => s.proc)) process.exit(0) }, 500)
-  setTimeout(() => { clearInterval(wait); process.exit(0) }, 60e3)
+  setTimeout(() => { clearInterval(wait); process.exit(0) }, 240e3)
 }
 process.on('SIGINT', shutdown)
 process.on('SIGTERM', shutdown)

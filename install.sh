@@ -16,7 +16,7 @@ WorkingDirectory=$(pwd)
 ExecStart=$(command -v node) panel.js
 Environment=MCPANEL_LOOP=1
 KillMode=mixed
-TimeoutStopSec=90
+TimeoutStopSec=300
 Restart=on-failure
 
 [Install]
