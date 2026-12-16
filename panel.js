@@ -200,7 +200,7 @@ function launch(id) {
   if (!jar || !jars.includes(jar)) throw new Refused('Brak pliku .jar. Kliknij Instaluj albo wgraj go w Plikach')
   const ram = cfg.ram || '2G'
   const proxy = cfg.preset === 'velocity' || /velocity/i.test(jar)
-  return { cmd: [cfg.java || 'java', `-Xms${ram}`, `-Xmx${ram}`, '-jar', jar, ...(proxy ? [] : ['nogui'])], stop: cfg.stop || (proxy ? 'shutdown' : 'stop') }
+  return { cmd: [cfg.java || 'java', `-Xmx${ram}`, '-jar', jar, ...(proxy ? [] : ['nogui'])], stop: cfg.stop || (proxy ? 'shutdown' : 'stop') }
 }
 
 function start(id) {
