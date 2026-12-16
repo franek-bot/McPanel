@@ -1,0 +1,7 @@
+# dane uzytkownikow, hasla, klucze i swiaty nie moga trafic do repo
+dane/
+serwery/
+*.log
+*.key
+*.cert
+*.pem

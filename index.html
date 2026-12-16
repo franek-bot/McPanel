@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>McPanel</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<meta name="theme-color" content="#12141a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="/lang.js"></script>
+<style>
+:root.light{--bg:#f3f4f6;--side:#fff;--panel:#fff;--raise:#e9ebef;--line:#0000001c;--line2:#00000038;--text:#171a20;--sec:#454c59;--mute:#6b7280;--up:#1e8e52;--warn:#9a6b00;--err:#c0392b;color-scheme:light}
+:root.light #login form{background:#fffffff2}
+:root.light aside button.item:hover{background:#0000000a}
+:root.light input.switch{background:#0000002e}
+:root{--bg:#0f1115;--side:#13161b;--panel:#171a20;--raise:#1f232b;--line:#ffffff12;--line2:#ffffff24;--text:#eceef2;--sec:#a7adb8;--mute:#6f7682;
+ --moon:#f2dfa4;--up:#69c98f;--warn:#e2b457;--err:#ea7b73;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600}
+h2{font-size:20px}h3{font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{height:34px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;white-space:nowrap;text-decoration:none;color:inherit;transition:background-color .14s,border-color .14s,transform .08s}
+button:hover,.btn:hover{background:var(--raise);border-color:var(--line2)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.38;cursor:default;transform:none}
+button.main{background:var(--moon);border-color:var(--moon);color:#201b08;font-weight:600}
+button.main:hover{background:#fbeab4}
+button.bad{color:var(--err)}
+button.bad:hover{border-color:var(--err)}
+button.ghost{background:transparent;border-color:transparent;color:var(--sec)}
+button.ghost:hover{background:var(--raise);color:var(--text)}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:38px}
+input::placeholder{color:var(--mute)}
+input[type=file]{padding:7px 8px}
+textarea{height:auto;padding:8px 12px;resize:vertical}
+input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--moon)}
+label.f{display:grid;gap:4px;color:var(--sec);font-size:12px}
+label.f>*{font-size:14px;color:var(--text)}
+label.c{display:flex;gap:10px;align-items:center;min-height:28px}
+:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:inherit}
+
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px;position:relative}
+#login canvas{position:absolute;inset:0;width:100%;height:100%}
+#login form{position:relative;width:100%;max-width:340px;display:grid;gap:10px;background:#13161bf2;border:1px solid var(--line2);border-radius:16px;padding:28px;box-shadow:0 24px 60px #0008;margin-bottom:12vh}
+#login h1{font-size:28px}
+#login p{color:var(--sec);margin-bottom:8px}
+#login button{height:40px;margin-top:6px}
+#loginError{color:var(--err)!important;margin:0!important;min-height:20px}
+
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);height:100dvh}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;font-size:17px;font-weight:600}
+.brand canvas{width:24px;height:24px;image-rendering:pixelated}
+#nav{display:grid;gap:2px;padding:0 8px}
+aside button.item{justify-content:flex-start;background:transparent;border-color:transparent;color:var(--sec);width:100%}
+aside button.item:hover{background:#ffffff0a;color:var(--text)}
+aside button.item.on{background:var(--raise);border-color:var(--line);color:var(--text)}
+.group{padding:20px 20px 6px;color:var(--mute);font-size:12px}
+#servers{overflow:auto;flex:1;padding:0 8px;display:grid;gap:2px;align-content:start}
+#servers button span{overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;flex:none;border-radius:2px;border:1px solid var(--mute)}
+.dot.on{background:var(--up);border-color:var(--up)}
+.dot.busy{background:var(--warn);border-color:var(--warn)}
+.me{border-top:1px solid var(--line);padding:8px;display:flex;gap:4px}
+.me button.item{flex:1;min-width:0}
+.me button:last-child{flex:none;width:34px;padding:0;justify-content:center}
+
+main{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.view{padding:24px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar h2,.bar h3{margin-right:auto;display:flex;align-items:center;gap:10px}
+.hero{position:relative;height:232px;flex:none;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:absolute;left:24px;top:22px;text-shadow:0 1px 8px #000a}
+.hero h2{font-size:30px}
+.hero p{color:#c8cede}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stats>div{padding:14px 18px;border-left:1px solid var(--line);min-width:0}
+.stats>div:first-child{border-left:0}
+.stats span{color:var(--mute);font-size:12px;display:block}
+.stats b{font:500 22px/1.3 var(--mono)}
+.stats small{color:var(--mute);font-size:12px}
+.meter{height:4px;border-radius:2px;background:#ffffff14;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sec);transition:width .3s}
+.meter i.hot{background:var(--err)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;transition:border-color .14s}
+.card:hover{border-color:var(--line2)}
+.card .top{display:flex;gap:12px;align-items:center;cursor:pointer;min-width:0}
+.card .top canvas{width:36px;height:36px;flex:none}
+.card .top div{min-width:0;flex:1}
+.card .top b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.card small{color:var(--mute);font-size:12px}
+.card .spark{width:100%;height:28px;fill:none;stroke:var(--up);stroke-width:1.5;opacity:.8}
+.card .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.card .acts button{height:30px;padding:0}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:32px;text-align:center;color:var(--sec);display:grid;gap:12px;justify-items:center}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--sec);height:36px}
+.tabs button.on{color:var(--text);border-bottom-color:var(--moon)}
+.pane{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+#log{flex:1;min-height:260px;overflow:auto;background:#090a0d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:12.5px/1.65 var(--mono);color:#c6cad3;white-space:pre-wrap;word-break:break-word}
+#log .w{color:var(--warn)}#log .e{color:var(--err)}#log .g{color:var(--moon)}#log .p{color:var(--mute)}#log .no{display:none}
+#quick{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px}
+#quick button{height:28px;padding:0 10px;font:12px var(--mono);color:var(--sec)}
+#send{display:flex;gap:8px}
+#send input{font-family:var(--mono);font-size:13px}
+#send button{height:38px}
+.rows{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:auto}
+.line{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 12px;border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.line .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line small{color:var(--mute);font:12px var(--mono);white-space:nowrap}
+.line button,.line .btn{height:28px;padding:0 10px;background:transparent}
+.line select{width:auto;height:28px}
+.line button.name{border:0;flex:1;justify-content:flex-start;min-width:0;overflow:hidden;padding:0}
+#pane.drop{outline:2px dashed var(--moon);outline-offset:4px;border-radius:12px}
+#text{flex:1;min-height:360px;padding:12px 14px;font:13px/1.6 var(--mono);resize:none;border-radius:12px}
+.form{display:grid;gap:14px;max-width:420px;flex:none;align-content:start}
+.cols{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.cols>.form{flex:1 1 300px}
+.danger-zone{border:1px solid #ea7b7340;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.danger-zone div{margin-right:auto}
+.danger-zone p,.hint{color:var(--mute);font-size:13px}
+
+dialog{margin:auto;background:var(--side);color:var(--text);border:1px solid var(--line2);border-radius:16px;padding:24px;width:calc(100% - 32px);max-width:460px;max-height:calc(100dvh - 32px)}
+dialog::backdrop{background:#05060ab3}
+dialog form{display:grid;gap:14px}
+dialog .bar{justify-content:flex-end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avatar{width:28px;height:28px;border-radius:4px;image-rendering:pixelated;flex:none}
+.tabs{overflow-x:auto;flex:none}
+input.switch{appearance:none;width:36px;height:20px;flex:none;border-radius:10px;background:#ffffff1c;border:0;padding:0;position:relative;cursor:pointer;transition:background-color .14s}
+input.switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#e9ebef;transition:transform .14s}
+input.switch:checked{background:var(--moon)}
+input.switch:checked::after{transform:translateX(16px);background:#201b08}
+.load{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px 8px;flex:none}
+.load svg{width:100%;height:110px;display:block;margin-top:8px}
+.load polyline{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.load line{stroke:var(--line);vector-effect:non-scaling-stroke}
+.load .cpu{stroke:var(--moon)}.load .ram{stroke:#8fa3d9}.load .area{fill:#f2dfa414}
+.key{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.key::before{content:'';width:10px;height:3px;border-radius:2px}
+.key.cpu::before{background:var(--moon)}.key.ram::before{background:#8fa3d9}
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;margin-right:auto;color:var(--mute);min-width:0}
+.crumbs button{height:28px;padding:0 6px;font-family:var(--mono);font-size:13px}
+.user{padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.user .grow{white-space:normal;min-width:180px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:11.5px;color:var(--sec);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.chip.moon{color:var(--moon);border-color:#f2dfa455}
+.detail{display:grid;gap:4px}
+.detail h3{margin-top:8px}
+.perm b{font-weight:500;display:block}
+.perm small{color:var(--mute);font-size:12px;display:block}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.files{display:flex;gap:6px;flex-wrap:wrap;max-height:112px;overflow:auto;flex:none}
+.files button{height:28px;padding:0 10px;font:12px var(--mono);color:var(--sec)}
+.files button.on{color:var(--text);border-color:var(--moon)}
+.groups{columns:2 420px;column-gap:16px}
+.group_{break-inside:avoid;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:16px;padding:0 16px}
+.group_ summary{cursor:pointer;padding:12px 0;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.group_ summary small{color:var(--mute);font-weight:400}
+.field{display:flex;gap:16px;align-items:center;justify-content:space-between;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
+.field>div{min-width:0;overflow-wrap:anywhere}
+.field b{font-weight:500}
+.field small{display:block;color:var(--mute);font-size:12px}
+.field input:not(.switch),.field select{width:180px;flex:none;height:32px}
+.field.changed b{color:var(--moon)}
+.savebar{position:sticky;bottom:12px;display:flex;gap:8px;align-items:center;background:var(--raise);border:1px solid var(--moon);border-radius:12px;padding:10px 12px;flex:none}
+.savebar .grow{flex:1}
+.net{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px;display:grid;justify-items:stretch;flex:none}
+.hub{justify-self:center;display:flex;gap:12px;align-items:center;border:1px solid var(--moon);border-radius:12px;padding:10px 20px;position:relative;margin-bottom:24px}
+.hub::after{content:'';position:absolute;left:50%;top:100%;height:24px;border-left:2px solid var(--moon)}
+.hub canvas{width:40px;height:40px}
+.hub b,.hub small{display:block}.hub small{color:var(--mute);font-size:12px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,220px));justify-content:center;gap:24px 12px;border-top:2px solid var(--line2);padding-top:18px;margin-bottom:20px}
+.node{position:relative;display:grid;gap:4px;align-content:start}
+.node::before{content:'';position:absolute;left:50%;top:-18px;height:18px;border-left:2px dashed var(--line2)}
+.node.on::before{border-left:2px solid var(--moon)}
+.node button.pickme{height:auto;flex-direction:column;gap:4px;padding:14px 8px;background:var(--bg)}
+.node.on button.pickme{border-color:var(--moon)}
+.node canvas{width:36px;height:36px}
+.node small{color:var(--mute);font-size:12px;white-space:normal}
+.node button.ghost{height:26px;font-size:12px}
+.warn{color:var(--warn);font-size:13px;margin-top:10px}
+.view{animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.card .top canvas{filter:drop-shadow(0 4px 4px #0006)}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.presets button{height:68px;flex-direction:column;gap:6px;padding:0;font-size:12px;text-transform:capitalize}
+.presets button.on{border-color:var(--moon);background:var(--raise)}
+.presets canvas{width:26px;height:26px}
+#toast{position:fixed;right:16px;bottom:16px;max-width:calc(100% - 32px);background:var(--text);color:#101216;padding:10px 14px;border-radius:10px;box-shadow:0 8px 30px #0008;z-index:5}
+#toast.bad{background:var(--err)}
+
+@media(max-width:820px){
+ #app{display:flex;flex-direction:column;height:auto;min-height:100dvh}
+ aside{border-right:0;border-bottom:1px solid var(--line);flex-direction:column}
+ .brand{padding:12px 12px 8px}
+ #nav,#servers{display:flex;overflow-x:auto;gap:4px;padding:0 8px 8px;flex:none}
+ aside button.item{width:auto;flex:none}
+ #servers button.item{border-color:var(--line)}
+ .group{display:none}
+ .me{position:absolute;top:6px;right:4px;border:0;padding:0}
+ main{overflow:visible}
+ .view{padding:14px}
+ .hero{height:190px}.hero .txt{left:16px;top:14px}.hero h2{font-size:24px}
+ .stats b{font-size:17px}.stats>div{padding:10px 12px}
+ .power button{flex:1;height:52px;flex-direction:column;gap:2px;font-size:11px;padding:0}
+ .presets{grid-template-columns:repeat(3,1fr)}
+ #log{flex:none;height:48dvh}
+ input,select,#send input{font-size:16px}
+ .groups{columns:1}.field{flex-wrap:wrap}
+ .field input:not(.switch),.field select{width:100%}
+ .pick{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <canvas id="sky"></canvas>
+  <form id="loginForm">
+    <h1 class="pname">McPanel</h1>
+    <p id="hint">Zaloguj się</p>
+    <input id="panelName" placeholder="Nazwa panelu (McPanel)" maxlength="30" aria-label="Nazwa panelu" hidden>
+    <input id="username" placeholder="Nazwa użytkownika" autocomplete="username" autocapitalize="none" required aria-label="Nazwa użytkownika">
+    <input id="password" type="password" placeholder="Hasło" autocomplete="current-password" required aria-label="Hasło">
+    <input id="code" placeholder="Kod z telefonu" inputmode="numeric" autocomplete="one-time-code" aria-label="Kod z telefonu" hidden>
+    <button class="main" id="loginButton">Zaloguj</button>
+    <p id="loginError" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+<aside>
+  <div class="brand"><canvas id="logo" width="8" height="8"></canvas><span class="pname">McPanel</span></div>
+  <div id="nav"></div>
+  <div class="group">Serwery</div>
+  <div id="servers"></div>
+  <div class="me"></div>
+</aside>
+<main id="main"></main>
+</div>
+
+<dialog id="box"></dialog>
+<input id="pick" type="file" multiple hidden>
+<div id="toast" hidden role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s)
+// el('button.main', {onclick}, 'tekst', dziecko) - tekst zawsze jako textContent
+function el(spec, props = {}, ...kids) {
+  const [tag, ...classes] = spec.split('.')
+  const e = document.createElement(tag || 'div')
+  if (classes.length) e.className = classes.join(' ')
+  for (const [k, v] of Object.entries(props)) if (k in e) e[k] = v; else e.setAttribute(k, v)
+  e.append(...kids.flat(Infinity).filter(k => k !== null && k !== false && k !== undefined))
+  return e
+}
+const PATHS = { say: 'M4 10v4h4l6 5V5l-6 5zM18 9a4 4 0 0 1 0 6', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', pen: 'M4 20h4L20 8l-4-4L4 16zM14 6l4 4', net: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',  play: 'M7 4v16l13-8z', loop: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5', stop: 'M6 6h12v12H6z', x: 'M18 6 6 18M6 6l12 12', down: 'M12 4v12m-5-5 5 5 5-5M5 20h14', up: 'M12 16V4m-5 5 5-5 5 5M5 20h14', plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', box: 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 7M18 15c2 1 4 3 4 6', list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', out: 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9', dir: 'M3 6h6l2 3h10v10H3z', file: 'M6 3h8l4 4v14H6zM14 3v4h4' }
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path')
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'i'); p.setAttribute('d', PATHS[name]); svg.append(p)
+  return svg
+}
+const button = (cls, ico, label, onclick, extra = {}) => el('button' + cls, { type: 'button', onclick: run(onclick), ...extra }, ico && icon(ico), label && el('span', {}, label))
+
+// ---- rysunki: niebo, ksiezyc, gory z klockow ----
+
+const random = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647
+function scene(canvas) {
+  const box = canvas.getBoundingClientRect()
+  if (!box.width) return
+  const px = 6, w = Math.ceil(box.width / px), h = Math.ceil(box.height / px), c = canvas.getContext('2d'), r = random(67)
+  canvas.width = w; canvas.height = h; canvas.style.imageRendering = 'pixelated'
+  const fill = (color, x, y, a = 1, b = 1) => { c.fillStyle = color; c.fillRect(x, y, a, b) }
+  ;['#0b0e1c', '#0d1124', '#10152c', '#141a35', '#19203e', '#202847'].forEach((color, i) => fill(color, 0, Math.floor(i * h / 6), w, Math.ceil(h / 6)))
+  for (let i = 0; i < w * h / 70; i++) fill(r() > .85 ? '#e9ecf7' : '#6d769c', Math.floor(r() * w), Math.floor(r() * h * .65))
+  // ksiezyc: kwadraty w kole, z kraterami
+  const mx = Math.floor(w * .8), my = Math.floor(h * .3), m = Math.max(5, Math.min(11, Math.floor(h * .2)))
+  for (let y = -m; y <= m; y++) for (let x = -m; x <= m; x++) if (x * x + y * y <= m * m) fill(x * x + y * y > (m - 2) ** 2 && x > 0 ? '#d8c27e' : '#f2dfa4', mx + x, my + y)
+  for (const [x, y, s] of [[-.45, -.2, 2], [.1, .35, 3], [.3, -.45, 1]]) fill('#d8c27e', mx + Math.round(x * m), my + Math.round(y * m), s, s)
+  const ridge = (base, amp, top, body, trees) => {
+    let height = base
+    for (let x = 0; x < w; x++) {
+      if (x % 3 === 0) height = Math.max(base - amp, Math.min(base + amp, height + Math.round(r() * 4 - 2)))
+      const y = Math.floor(h - height)
+      fill(body, x, y, 1, h - y); fill(top, x, y)
+      if (trees && x % 9 === 4 && r() > .35) { fill(body, x, y - 3, 1, 3); fill(top, x - 2, y - 6, 5, 3); fill(top, x - 1, y - 8, 3, 2) }
+    }
+  }
+  ridge(h * .42, h * .16, '#2a3358', '#222a4a')
+  ridge(h * .27, h * .1, '#27484a', '#1a2c36', true)
+  ridge(h * .13, h * .06, '#35663f', '#1b2a22', true)
+}
+const BLOCKS = { paper: ['#e9e4d6', '#b9b2a0', '#98907e'], purpur: ['#c39be0', '#9a6fb8', '#7b5596'], velocity: ['#6fd3e0', '#3f9fb0', '#2f7c8b'], vanilla: ['#77b255', '#8a6343', '#6d4c32'], fabric: ['#d9c7a3', '#b59e75', '#947f5b'], folia: ['#a9d96c', '#6f9a3f', '#557a2e'], wlasny: ['#a9adb6', '#777c86', '#5b606a'] }
+// izometryczny klocek w kolorze presetu
+function block(preset) {
+  const canvas = el('canvas', { width: 72, height: 72 }), c = canvas.getContext('2d'), [top, left, right] = BLOCKS[preset] || BLOCKS.wlasny
+  const face = (color, points) => { c.fillStyle = color; c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill() }
+  face(top, [[36, 4], [68, 20], [36, 36], [4, 20]]); face(left, [[4, 20], [36, 36], [36, 70], [4, 54]]); face(right, [[68, 20], [36, 36], [36, 70], [68, 54]])
+  const r = random(preset.length * 97)
+  c.fillStyle = '#0002'
+  for (let i = 0; i < 14; i++) c.fillRect(8 + Math.floor(r() * 7) * 8, 24 + Math.floor(r() * 4) * 8, 5, 5)
+  return canvas
+}
+function logo() {
+  const c = $('#logo').getContext('2d')
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x - 3.5) ** 2 + (y - 3.5) ** 2 <= 14) { c.fillStyle = (x === 2 && y === 2) || (x === 5 && y === 4) || (x === 3 && y === 5) ? '#d8c27e' : '#f2dfa4'; c.fillRect(x, y, 1, 1) }
+}
+
+// ---- wspolne ----
+
+let me = null, servers = [], sys = null, route = { view: 'home' }, timers = []
+function toast(text, bad) {
+  const t = $('#toast'); t.textContent = text; t.className = bad ? 'bad' : ''; t.hidden = false
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.hidden = true, 5000)
+}
+const run = fn => (...a) => Promise.resolve(fn(...a)).catch(e => toast(e.message, true))
+async function api(url, options = {}) {
+  const r = await fetch(url, options)
+  const data = await r.json().catch(() => ({}))
+  if (r.status === 401 && !url.startsWith('/auth/')) { showLogin(); throw new Error('Zaloguj się ponownie') }
+  if (!r.ok) throw new Error(data.error?.msg || 'Błąd ' + r.status)
+  return data
+}
+const post = (url, data) => api(url, { method: 'POST', body: typeof data === 'string' ? data : data && JSON.stringify(data) })
+const srv = (id, rest) => `/api/servers/${encodeURIComponent(id)}/${rest}`
+const isAdmin = () => me?.role === 'admin'
+const can = perm => !!me?.perms.includes(perm)
+const PERM_NAMES = { console: ['Konsola', 'wpisuje dowolne komendy, także op'], power: ['Start i stop', 'włącza, zatrzymuje, restartuje i ubija'], players: ['Gracze', 'kick i ban'], files: ['Pliki', 'pełny dostęp do plików, w praktyce pełna kontrola'], settings: ['Konfiguracja', 'configi, RAM, harmonogram'], backups: ['Backup', 'robi kopie serwera'] }
+const PROXIED = ['paper', 'purpur', 'folia']
+const gb = v => (v / 2 ** 30).toFixed(1) + ' GB'
+const size = v => v > 2 ** 30 ? gb(v) : v > 2 ** 20 ? (v / 2 ** 20).toFixed(1) + ' MB' : Math.ceil(v / 1024) + ' KB'
+const when = t => new Date(t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min' }
+
+// okno z formularzem; zwraca dane albo null
+function ask(title, fields, ok = 'Zapisz', bad = false) {
+  const box = $('#box')
+  return new Promise(resolve => {
+    const form = el('form', { method: 'dialog' }, el('h2', {}, title), fields,
+      el('div.bar', {}, el('button', { type: 'button', onclick: () => box.close() }, 'Anuluj'), el('button.' + (bad ? 'bad' : 'main'), { value: 'ok' }, ok)))
+    box.replaceChildren(form)
+    box.returnValue = ''
+    box.onclose = () => resolve(box.returnValue === 'ok' ? Object.fromEntries([...form.querySelectorAll('[name]')].map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value])) : null)
+    box.showModal()
+  })
+}
+const sure = async (title, text, ok, bad = true) => !!(await ask(title, el('p.hint', {}, text), ok, bad))
+const field = (label, input) => el('label.f', {}, label, input)
+const toggle = (name, checked, props = {}) => el('input.switch', { name, type: 'checkbox', checked, ...props })
+const check = (name, checked, label, hint) => el('label.c.perm', {}, toggle(name, checked), el('span', {}, el('b', {}, label), hint && el('small', {}, hint)))
+const input = (name, value = '', props = {}) => el('input', { name, value, ...props })
+const select = (name, options, value) => { const s = el('select', { name }, options.map(o => el('option', { value: o }, o))); if (value) s.value = value; return s }
+
+// ---- logowanie ----
+
+function showName(name, color) {
+  if (color) document.documentElement.style.setProperty('--moon', color)
+  document.title = name
+  document.querySelectorAll('.pname').forEach(e => e.textContent = name)
+}
+
+async function showLogin() {
+  timers.forEach(clearInterval); timers = []; me = null
+  $('#box').close()
+  $('#app').hidden = true; $('#login').hidden = false
+  scene($('#sky'))
+  const { setup, name, color } = await api('/auth/state')
+  showName(name, color)
+  $('#panelName').hidden = !setup
+  $('#hint').textContent = setup ? 'Załóż konto admina: nazwa i hasło, co najmniej 8 znaków' : 'Zaloguj się'
+  $('#loginButton').textContent = setup ? 'Załóż konto' : 'Zaloguj'
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#loginError').textContent = ''
+  try {
+    await post('/auth/login', { username: $('#username').value, password: $('#password').value, panelName: $('#panelName').value, code: $('#code').value })
+    $('#password').value = ''; $('#code').value = ''; $('#code').hidden = true
+    await enter()
+  } catch (err) { $('#loginError').textContent = err.message; if (/kod/.test(err.message)) $('#code').hidden = false }
+}
+
+async function enter() {
+  const look = await api('/auth/state')
+  showName(look.name, look.color)
+  me = await api('/api/me')
+  $('#login').hidden = true; $('#app').hidden = false
+  logo()
+  await refresh()
+  go({ view: 'home' })
+  timers.forEach(clearInterval)
+  timers = [setInterval(run(tick), 4000), setInterval(run(readLog), 1500)]
+}
+
+async function refresh() {
+  const [a, b] = await Promise.all([api('/api/servers'), api('/api/system')])
+  servers = a.servers; sys = b
+  drawSide()
+}
+async function tick() {
+  if (document.hidden) return
+  await refresh()
+  if (route.view === 'home') updateHome()
+  if (route.view === 'server') updateServer()
+}
+
+// ---- boczne menu ----
+
+const PAGES = [['home', 'home', 'Przegląd'], ['network', 'net', 'Sieć', true], ['chat', 'say', 'Czat ekipy'], ['bans', 'x', 'Bany'], ['backups', 'box', 'Backupy', true], ['users', 'users', 'Użytkownicy', true], ['journal', 'list', 'Dziennik', true], ['trash', 'trash', 'Kosz', true]]
+function drawSide() {
+  $('#nav').replaceChildren(...PAGES.filter(p => !p[3] || isAdmin()).map(([view, ico, label]) => button('.item' + (route.view === view ? '.on' : ''), ico, label, () => go({ view }))))
+  $('#servers').replaceChildren(...servers.map(s => el('button.item' + (route.id === s.id ? '.on' : ''), { type: 'button', onclick: run(() => go({ view: 'server', id: s.id, tab: 'console' })) },
+    el('i.dot' + (s.busy ? '.busy' : s.running ? '.on' : '')), el('span', {}, s.id))), isAdmin() ? button('.item', 'plus', 'Nowy serwer', newServer) : '')
+  $('.me').replaceChildren(button('.item' + (route.view === 'account' ? '.on' : ''), 'users', me.name, () => go({ view: 'account' })),
+    button('.ghost', 'out', '', async () => { await post('/auth/logout'); showLogin() }, { title: 'Wyloguj', 'aria-label': 'Wyloguj' }))
+}
+
+async function go(next) {
+  route = next
+  drawSide()
+  const view = el('div.view')
+  $('#main').replaceChildren(view)
+  await VIEWS[route.view](view)
+}
+
+async function power(id, action) {
+  const name = { stop: 'Zatrzymać', restart: 'Zrestartować', kill: 'Ubić bez zapisu' }[action]
+  if (name && !(await sure(`${name}: ${id || 'wszystkie serwery'}?`, action === 'kill' ? 'Niezapisane zmiany w świecie przepadną' : 'Gracze zostaną rozłączeni', 'Tak'))) return
+  try { await post(id ? srv(id, action) : '/api/all/' + action) } finally { await new Promise(r => setTimeout(r, 700)); await tick() }
+}
+
+// ---- przeglad ----
+
+const stat = (label, id) => el('div', {}, el('span', {}, label), el('b', { id }), el('div.meter', {}, el('i', { id: id + 'Bar' })), el('small', { id: id + 'Sub' }))
+const VIEWS = {}
+VIEWS.home = view => {
+  const canvas = el('canvas')
+  view.append(
+    el('div.hero', {}, canvas, el('div.txt', {}, el('h2', {}, 'Cześć, ' + me.name), el('p', { id: 'summary' }))),
+    el('div.stats', {}, stat('Procesor', 'hcpu'), stat('Pamięć', 'hram'), stat('Dysk', 'hdisk')),
+    el('div.load', {}, el('div.bar', {}, el('h3', {}, 'Obciążenie, ostatnie 6 minut'), el('span.key.cpu', {}, 'procesor'), el('span.key.ram', {}, 'pamięć')), el('div', { id: 'chart' })),
+    el('div.bar', {}, el('h3', {}, 'Wszystkie serwery'),
+      can('power') && [button('', 'play', 'Start', () => power(null, 'start')), button('', 'loop', 'Restart', () => power(null, 'restart')), button('', 'stop', 'Stop', () => power(null, 'stop'))],
+      isAdmin() && [button('', 'say', 'Ogłoszenie', announce), button('.bad', 'x', 'Kill', () => power(null, 'kill')), button('', 'box', 'Backup wszystkiego', backupAll), button('', 'up', 'Wgraj plugin', deploy), button('.bad', 'trash', 'Usuń wszystko', deleteAll), button('.main', 'plus', 'Nowy serwer', newServer)]),
+    el('div.cards', { id: 'cards' }))
+  scene(canvas)
+  updateHome()
+}
+function updateHome() {
+  if (!$('#cards')) return
+  const up = servers.filter(s => s.running).length
+  $('#summary').textContent = servers.length ? `Włączone serwery: ${up} z ${servers.length}, graczy online: ${servers.reduce((n, s) => n + s.players.length, 0)}` : 'Nie ma jeszcze żadnego serwera'
+  const set = (id, value, ratio, sub) => { $('#' + id).textContent = value; const bar = $('#' + id + 'Bar'); bar.style.width = ratio + '%'; bar.className = ratio > 85 ? 'hot' : ''; $('#' + id + 'Sub').textContent = sub }
+  set('hcpu', Math.round(sys.cpu) + '%', sys.cpu, sys.cpus + ' wątków')
+  set('hram', gb(sys.memUsed), sys.memUsed / sys.memTotal * 100, 'z ' + gb(sys.memTotal))
+  set('hdisk', gb(sys.diskUsed), sys.diskUsed / sys.diskTotal * 100, 'z ' + gb(sys.diskTotal))
+  $('#chart').replaceChildren(chart(sys.history))
+  $('#cards').replaceChildren(...servers.length ? servers.map(card) : [el('div.empty', {}, block('vanilla'), 'Zrób pierwszy serwer z presetu, albo od razu kilka', isAdmin() && button('.main', 'plus', 'Nowy serwer', newServer))])
+}
+function spark(values) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), line = document.createElementNS(ns, 'polyline')
+  svg.setAttribute('viewBox', '0 0 300 28'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'spark')
+  const top = Math.max(25, ...values)
+  line.setAttribute('points', (values.length > 1 ? values : [0, 0]).map((v, i, a) => `${i * 300 / (a.length - 1)},${26 - v / top * 24}`).join(' '))
+  line.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(line)
+  return svg
+}
+// dwie linie 0-100%, procesor wypelniony
+function chart(history) {
+  const ns = 'http://www.w3.org/2000/svg', make = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e }
+  const svg = make('svg', { viewBox: '0 0 900 100', preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Wykres procesora i pamięci' })
+  for (const y of [1, 50, 99]) svg.append(make('line', { x1: 0, x2: 900, y1: y, y2: y, class: 'grid' }))
+  const data = history.length > 1 ? history : [[0, 0], [0, 0]]
+  const points = i => data.map((v, n) => `${900 - (data.length - 1 - n) * 10},${99 - Math.min(100, v[i]) * .98}`).join(' ')
+  svg.append(make('polygon', { points: `${900 - (data.length - 1) * 10},99 ${points(0)} 900,99`, class: 'area' }), make('polyline', { points: points(0), class: 'cpu' }), make('polyline', { points: points(1), class: 'ram' }))
+  return svg
+}
+function card(s) {
+  const c = block(s.preset)
+  return el('div.card', {},
+    el('div.top', { tabIndex: 0, onclick: run(() => go({ view: 'server', id: s.id, tab: 'console' })), onkeydown: e => e.key === 'Enter' && e.currentTarget.click() }, c,
+      el('div', {}, el('b', {}, s.id), el('small', {}, [s.preset, s.version, s.port && 'port ' + s.port, s.proxy && 'za ' + s.proxy].filter(Boolean).join(', '))),
+      el('i.dot' + (s.busy ? '.busy' : s.running ? '.on' : ''))),
+    spark(s.history),
+    el('small', {}, s.busy ? 'Trwa ' + s.busy : !s.installed ? 'Niezainstalowany' : s.running ? `Graczy ${s.players.length}, CPU ${Math.round(s.cpu)}%, RAM ${gb(s.memory)}, działa ${ago(s.startedAt)}` : 'Wyłączony'),
+    can('power') && el('div.acts', {}, button('', 'play', '', () => power(s.id, 'start'), { title: 'Start', 'aria-label': 'Start ' + s.id, disabled: s.running }),
+      button('', 'loop', '', () => power(s.id, 'restart'), { title: 'Restart', 'aria-label': 'Restart ' + s.id, disabled: !s.running }),
+      button('', 'stop', '', () => power(s.id, 'stop'), { title: 'Stop', 'aria-label': 'Stop ' + s.id, disabled: !s.running })))
+}
+
+// ---- operacje na wszystkim ----
+
+async function newServer() {
+  let preset = 'paper'
+  const version = select('version', []), eula = el('label.c', {}, input('eula', '', { type: 'checkbox' }), el('span', {}, 'Akceptuję ', el('a', { href: 'https://aka.ms/MinecraftEULA', target: '_blank', rel: 'noreferrer' }, 'EULA Minecrafta')))
+  const versionField = field('Wersja', version)
+  const chain = check('chain', true, 'Połącz przez Velocity', 'sam ustawi proxy i serwery za nim')
+  const hasProxy = servers.some(s => s.preset === 'velocity')
+  const pick = run(async name => {
+    preset = name
+    for (const b of choices.children) b.className = b.dataset.name === name ? 'on' : ''
+    chain.hidden = !(name === 'velocity' || (hasProxy && PROXIED.includes(name)))
+    versionField.hidden = name === 'wlasny'; eula.hidden = name === 'wlasny' || name === 'velocity'
+    version.replaceChildren(el('option', {}, 'Ładuję...'))
+    if (name === 'wlasny') return
+    const { versions } = await api('/api/versions?preset=' + name)
+    if (preset === name) version.replaceChildren(...versions.map(v => el('option', { value: v }, v)))
+    // siec chodzi na 1.21.11, a nowsze wersje chca nowszej Javy
+    if (preset === name && versions.includes('1.21.11')) version.value = '1.21.11'
+  })
+  const choices = el('div.presets', {}, Object.keys(BLOCKS).map(name => el('button', { type: 'button', 'data-name': name, onclick: () => pick(name) }, block(name), name === 'wlasny' ? 'własny' : name)))
+  pick('paper')
+  const data = await ask('Nowy serwer', [choices,
+    field('Nazwa', input('name', '', { placeholder: 'survival', required: true, pattern: '[A-Za-z0-9_\\-]{1,37}' })),
+    el('div.two', {}, field('Ile serwerów', input('count', '1', { type: 'number', min: 1, max: 50 })), field('RAM każdego', select('ram', ['512M', '1G', '2G', '3G', '4G', '6G', '8G', '12G', '16G'], '2G'))),
+    el('div.two', {}, versionField, field('Port pierwszego', input('port', String(Math.max(25564, ...servers.map(s => s.port || 0)) + 1), { type: 'number' }))),
+    chain, eula, el('p.hint', {}, 'Przy kilku serwerach nazwy dostają numery: survival1, survival2')], 'Utwórz')
+  if (!data) return
+  toast('Tworzę, pobieranie może chwilę potrwać')
+  const { ids } = await post('/api/servers', { ...data, preset })
+  toast('Gotowe: ' + ids.join(', '))
+  await refresh(); go({ view: 'home' })
+}
+async function announce() {
+  const d = await ask('Ogłoszenie na wszystkich serwerach', field('Treść', input('text', '', { required: true, maxLength: 200 })), 'Wyślij')
+  if (d) { await post('/api/all/say', d); toast('Wysłano') }
+}
+async function backupAll() {
+  toast('Robię backup wszystkiego')
+  await post('/api/all/backup')
+  toast('Backup wszystkiego gotowy')
+  if (route.view === 'backups') go(route)
+}
+async function deleteAll() {
+  const data = await ask('Usunąć wszystkie serwery?', [el('p.hint', {}, `Serwery trafią do kosza: ${servers.map(s => s.id).join(', ') || 'brak'}. Backupy zostają.`),
+    field('Wpisz USUŃ', input('confirm', '', { required: true, autocomplete: 'off' })), field('Twoje hasło', input('password', '', { type: 'password', required: true }))], 'Usuń wszystko', true)
+  if (!data) return
+  await post('/api/all/delete', data)
+  toast('Wszystko w koszu'); await refresh(); go({ view: 'home' })
+}
+async function deploy() {
+  const jar = el('input', { type: 'file', accept: '.jar', name: 'jar', required: true })
+  const data = await ask('Wgraj plugin na serwery', [el('p.hint', {}, 'Plik trafi do folderu plugins i nadpisze plik o tej samej nazwie'), jar,
+    el('div', {}, servers.map(s => el('label.c', {}, input('s_' + s.id, '', { type: 'checkbox' }), s.id)))], 'Wgraj')
+  if (!data || !jar.files[0]) return
+  const done = [], failed = []
+  for (const s of servers.filter(s => data['s_' + s.id])) {
+    try {
+      await api(srv(s.id, 'file/plugins'), { method: 'POST' }).catch(() => {})
+      await api(fileUrl(s.id, 'plugins/' + jar.files[0].name), { method: 'PUT', body: jar.files[0] }); done.push(s.id)
+    } catch (e) { failed.push(s.id + ' (' + e.message + ')') }
+  }
+  toast(failed.length ? 'Błąd: ' + failed.join(', ') : 'Wgrano: ' + (done.join(', ') || 'nigdzie'), failed.length)
+}
+
+// ---- jeden serwer ----
+
+const current = () => servers.find(s => s.id === route.id)
+let since = 0, partial = null, reading = false, filter = ''
+const history_ = []; let at = 0
+VIEWS.server = async view => {
+  if (!current()) return go({ view: 'home' })
+  const id = route.id, tab = (name, label) => el('button' + (route.tab === name ? '.on' : ''), { type: 'button', onclick: run(() => go({ view: 'server', id, tab: name })) }, label)
+  view.append(
+    el('div.bar.power', {}, el('h2', {}, el('i.dot', { id: 'state' }), id),
+      can('power') && [button('.main', 'play', 'Start', () => power(id, 'start'), { id: 'bStart' }), button('', 'loop', 'Restart', () => power(id, 'restart'), { id: 'bRestart' }), button('', 'stop', 'Stop', () => power(id, 'stop'), { id: 'bStop' }), button('.bad', 'x', 'Kill', () => power(id, 'kill'), { id: 'bKill' })],
+      can('backups') && button('', 'box', 'Backup', async () => { toast('Robię backup'); await post(srv(id, 'backup')); toast('Backup gotowy') }),
+      isAdmin() && [button('', 'copy', 'Kopiuj', () => clone(id)), button('', 'down', 'Instaluj', install, { id: 'bInstall' })]),
+    el('div.stats', {}, stat('Procesor', 'scpu'), stat('Pamięć', 'sram'), stat('Działa', 'sup')),
+    el('div.tabs', {}, tab('console', 'Konsola'), tab('players', 'Gracze'), tab('stats', 'Wykresy'), can('settings') && tab('config', 'Konfiguracja'), can('files') && tab('files', 'Pliki'), can('settings') && tab('settings', 'Ustawienia')),
+    el('div.pane', { id: 'pane' }))
+  updateServer()
+  await TABS[route.tab]($('#pane'), id)
+}
+function updateServer() {
+  const s = current()
+  if (!s) return go({ view: 'home' })
+  if (!$('#state')) return
+  drawPlayers()
+  $('#state').className = 'dot' + (s.busy ? ' busy' : s.running ? ' on' : '')
+  const set = (key, value, ratio, sub) => { $('#' + key).textContent = value; $('#' + key + 'Bar').style.width = Math.min(100, ratio) + '%'; $('#' + key + 'Sub').textContent = sub }
+  set('scpu', s.running ? Math.round(s.cpu) + '%' : '-', s.cpu, s.preset + ' ' + s.version)
+  set('sram', s.running ? gb(s.memory) : '-', s.memory / (parseInt(s.ram) * (s.ram.endsWith('G') ? 2 ** 30 : 2 ** 20)) * 100, 'przydział ' + s.ram)
+  set('sup', s.running ? ago(s.startedAt) : '-', 0, s.busy ? 'trwa ' + s.busy : s.busy ? '' : [s.port && 'port ' + s.port, s.running && 'graczy: ' + s.players.length].filter(Boolean).join(', '))
+  if ($('#bStart')) { $('#bStart').disabled = s.running || !!s.busy; $('#bRestart').disabled = !s.running; $('#bStop').disabled = !s.running; $('#bKill').disabled = !s.running }
+  if ($('#bInstall')) $('#bInstall').disabled = s.running || !!s.busy || s.preset === 'wlasny'
+}
+async function clone(id) {
+  const d = await ask('Kopia serwera ' + id, [el('p.hint', {}, 'Kopiuje świat, pluginy i ustawienia. Serwer musi być wyłączony'),
+    field('Nazwa kopii', input('name', id + '-kopia', { required: true, pattern: '[A-Za-z0-9_\\-]{1,40}' })),
+    field('Port', input('port', String(Math.max(25564, ...servers.map(s => s.port || 0)) + 1), { type: 'number', min: 1024, max: 65535 }))], 'Skopiuj')
+  if (!d) return
+  toast('Kopiuję')
+  await post(srv(id, 'clone'), d); await refresh(); toast('Skopiowano')
+  go({ view: 'server', id: d.name, tab: 'console' })
+}
+async function install() {
+  const s = current()
+  if (!(await sure('Zainstalować ' + s.preset + ' ' + s.version + '?', 'Pobierze server.jar z oficjalnej strony i nadpisze obecny. Świat i pluginy zostają.', 'Instaluj', false))) return
+  toast('Pobieram...')
+  await post(srv(s.id, 'install'))
+  toast('Zainstalowano'); await tick()
+}
+
+const TABS = {}
+// glowka z koloru nicku, bez pobierania czegokolwiek z internetu
+function head(name, color) {
+  const c = el('canvas.avatar', { width: 8, height: 8 }), x = c.getContext('2d')
+  let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
+  x.fillStyle = color || `hsl(${h} 35% 55%)`; x.fillRect(0, 0, 8, 8)
+  x.fillStyle = color ? '#0006' : `hsl(${h} 35% 30%)`; x.fillRect(0, 0, 8, 3)
+  x.fillStyle = '#fff'; x.fillRect(1, 4, 2, 1); x.fillRect(5, 4, 2, 1); x.fillStyle = '#222'; x.fillRect(2, 4, 1, 1); x.fillRect(5, 4, 1, 1); x.fillRect(3, 6, 2, 1)
+  return c
+}
+function graph(title, points, max, color) {
+  const w = 600, h = 120, known = points.filter(v => v != null)
+  const line = points.map((v, i) => v == null ? '' : `${(i / Math.max(1, points.length - 1) * w).toFixed(1)},${(h - 4 - Math.min(v, max) / max * (h - 8)).toFixed(1)}`).filter(Boolean).join(' ')
+  const box = el('div', { style: 'background:#ffffff08;border-radius:10px;padding:12px' })
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block"><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`
+  return [el('h3', {}, `${title}: ${known.length ? known.at(-1) : 'brak danych'}`), box]
+}
+TABS.stats = async (pane, id) => {
+  const { stats } = await api(srv(id, 'stats'))
+  pane.append(el('div', { style: 'display:grid;gap:10px;flex:none' },
+    el('p.hint', {}, 'Ostatnie 6 godzin, próbka co minutę, od uruchomienia panelu. TPS tylko dla Paper i Purpur'),
+    graph('Gracze', stats.map(x => x.players), Math.max(5, ...stats.map(x => x.players)), '#8ec5ff'),
+    graph('TPS', stats.map(x => x.tps), 20, '#8fd6a5')))
+}
+TABS.players = pane => {
+  const list = el('div.rows', { id: 'players' })
+  const more = el('div', { style: 'display:grid;gap:12px;flex:none' })
+  pane.append(el('p.hint', {}, 'Lista z logu serwera od momentu jego uruchomienia'), list, more)
+  drawPlayers()
+  if (can('players')) return drawLists(more, route.id)
+}
+const hours = s => s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h'
+async function drawLists(box, id) {
+  const data = await api(srv(id, 'players'))
+  const send = async (action, name) => {
+    await post(srv(id, 'players'), { action, name }); toast('Wysłane: ' + action + ' ' + name)
+    setTimeout(run(() => box.isConnected && drawLists(box, id)), 1500)
+  }
+  const block = (title, names, action, label, add) => {
+    const nick = el('input', { placeholder: 'Nick', maxLength: 17, 'aria-label': 'Nick: ' + title })
+    return [el('h3', {}, title),
+      el('div.rows', { style: 'flex:none' }, names.length ? names.map(n => el('div.line', {}, head(n), el('span.grow', {}, n), button('', null, label, () => send(action, n)))) : el('div.line.hint', {}, 'Pusto')),
+      add && el('form.bar', { style: 'flex-wrap:nowrap', onsubmit: run(async e => { e.preventDefault(); if (nick.value.trim()) await send(add, nick.value.trim()) }) }, nick, el('button', {}, 'Dodaj'))]
+  }
+  const history = Object.entries(data.history).sort((a, b) => b[1].last - a[1].last).slice(0, 100)
+  box.replaceChildren(...[
+    block('Whitelista', data.whitelist, 'disallow', 'Usuń', 'allow'),
+    block('Zbanowani', data.banned, 'pardon', 'Odbanuj', 'ban'),
+    isAdmin() && block('Operatorzy', data.ops, 'deop', 'Zabierz OP', 'op'),
+    el('h3', {}, 'Historia graczy'),
+    el('div.rows', { style: 'flex:none' }, history.length ? history.map(([n, p]) => el('div.line', {}, head(n), el('span.grow', {}, n),
+      el('small', {}, `wejść ${p.joins}, grał ${hours(p.seconds)}, ostatnio ${when(p.last)}`),
+      button('', 'pen', data.notes[n.toLowerCase()] ? 'Notatka *' : 'Notatka', async () => {
+        const old = data.notes[n.toLowerCase()]
+        const answer = await ask('Notatka o ' + n, [old && el('p.hint', {}, `Ostatnio: ${old.by}, ${when(old.at)}`), field('Treść (pusta usuwa)', el('textarea', { name: 'text', rows: 4 }, old?.text || ''))])
+        if (answer) { await post(srv(id, 'note'), { name: n, text: answer.text }); toast('Zapisane'); await drawLists(box, id) }
+      }))) : el('div.line.hint', {}, 'Nikt jeszcze nie wchodził'))
+  ].flat().filter(Boolean))
+}
+function drawPlayers() {
+  const list = $('#players'), s = current()
+  if (!list || !s) return
+  const key = s.players.join()
+  if (list.dataset.key === key && list.childNodes.length) return
+  list.dataset.key = key
+  const act = (action, name, ask_) => async () => {
+    if (!(await sure(ask_ + ' ' + name + '?', 'Komenda: ' + action + ' ' + name, ask_))) return
+    await post(srv(s.id, 'players'), { action, name }); toast(action + ' ' + name)
+  }
+  list.replaceChildren(...s.players.length ? s.players.map(name => el('div.line', {}, head(name), el('span.grow', {}, name),
+    can('players') && [button('', null, 'Kick', act('kick', name, 'Wyrzucić')), button('.bad', null, 'Ban', act('ban', name, 'Zbanować'))],
+    can('players') && button('', null, 'Napisz', async () => {
+      const answer = await ask('Wiadomość do ' + name, field('Treść', input('text', '', { maxLength: 200 })), 'Wyślij')
+      if (answer?.text.trim()) { await post(srv(s.id, 'players'), { action: 'msg', name, text: answer.text }); toast('Wysłane') }
+    }),
+    isAdmin() && [el('select', { 'aria-label': 'Tryb gry ' + name, onchange: run(async e => { await post(srv(s.id, 'players'), { action: e.target.value, name }); toast('Zmieniony tryb'); e.target.selectedIndex = 0 }) },
+      [['', 'Tryb gry'], ['survival', 'Survival'], ['creative', 'Creative'], ['spectator', 'Spectator']].map(([value, label]) => el('option', { value }, label))),
+      button('', null, 'OP', act('op', name, 'Dać OP'))])) : [el('div.line.hint', {}, s.running ? 'Nikogo nie ma na serwerze' : 'Serwer jest wyłączony')])
+}
+
+const QUICK = ['list', 'tps', 'save-all', 'whitelist list', 'banlist']
+TABS.console = pane => {
+  since = 0; partial = null; reading = false; filter = ''
+  const command = el('input', { id: 'command', placeholder: 'Komenda, strzałka w górę cofa', autocomplete: 'off', 'aria-label': 'Komenda' })
+  const send = async text => { await post(srv(route.id, 'console'), text); history_.push(text); at = history_.length; setTimeout(run(readLog), 300) }
+  command.onkeydown = e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+    e.preventDefault(); at = Math.max(0, Math.min(history_.length, at + (e.key === 'ArrowUp' ? -1 : 1))); command.value = history_[at] || ''
+  }
+  pane.append(
+    el('div.bar', {}, el('input', { placeholder: 'Szukaj w konsoli', 'aria-label': 'Szukaj w konsoli', style: 'max-width:240px;margin-right:auto', oninput: e => { filter = e.target.value.toLowerCase(); for (const line of $('#log').children) mark(line) } }),
+      button('.ghost', 'down', 'Pobierz log', () => {
+        const link = el('a', { href: URL.createObjectURL(new Blob([$('#log').textContent], { type: 'text/plain' })), download: route.id + '.log' })
+        link.click(); URL.revokeObjectURL(link.href)
+      }),
+      button('.ghost', 'x', 'Wyczyść widok', () => { $('#log').textContent = ''; partial = null })),
+    el('div', { id: 'log', tabIndex: 0 }))
+  if (can('console')) pane.append(
+    el('div', { id: 'quick' }, [...QUICK, ...(current()?.quick || '').split('\n').filter(Boolean)].map(q => button('', null, q, () => send(q)))),
+    el('form', { id: 'send', onsubmit: run(async e => { e.preventDefault(); const t = command.value.trim(); if (t) { await send(t); command.value = '' } }) }, command, el('button.main', {}, 'Wyślij')))
+  return readLog()
+}
+function mark(line) {
+  const t = line.textContent
+  line.className = (/ERROR|SEVERE|Exception/.test(t) ? 'e' : /WARN/.test(t) ? 'w' : /\[AntiCheat\]/.test(t) ? 'g' : /^\[panel\]/.test(t) ? 'p' : '') + (filter && !t.toLowerCase().includes(filter) ? ' no' : '')
+}
+async function readLog() {
+  const log = $('#log'), id = route.id
+  if (!log || reading) return
+  reading = true
+  try {
+    const data = await api(srv(id, 'console?time=' + since))
+    if (log !== $('#log')) return
+    since = data.epoch
+    if (!data.logs) return
+    const bottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40
+    for (const piece of data.logs.split(/(?<=\n)/)) {
+      const line = partial || log.appendChild(el('span'))
+      line.textContent += piece; mark(line)
+      partial = piece.endsWith('\n') ? null : line
+    }
+    while (log.childNodes.length > 1500) log.firstChild.remove()
+    if (bottom) log.scrollTop = log.scrollHeight
+  } finally { reading = false }
+}
+
+const fileUrl = (id, p) => srv(id, 'file/' + p.split('/').filter(Boolean).map(encodeURIComponent).join('/'))
+let cwd = '', cwdOf = ''
+TABS.files = async (pane, id) => {
+  if (cwdOf !== id) { cwd = ''; cwdOf = id }
+  const join = name => (cwd ? cwd + '/' : '') + name
+  const reload = () => go(route)
+  const upload = async files => {
+    if (!files.length || !(await sure(`Wgrać do /${cwd}?`, files.map(f => f.name).join(', ') + '. Pliki o tej nazwie zostaną nadpisane.', 'Wgraj', false))) return
+    for (const f of files) await api(fileUrl(id, join(f.name)), { method: 'PUT', body: f })
+    toast('Wgrano'); await reload()
+  }
+  const items = await api(fileUrl(id, cwd))
+  items.sort((a, b) => (a.isFile - b.isFile) || a.name.localeCompare(b.name))
+  const rows = el('div.rows', {}, items.map(f => el('div.line', {},
+    button('.name.ghost', f.isFile ? 'file' : 'dir', f.name, () => f.isFile ? edit(id, join(f.name), f.size) : (cwd = join(f.name), reload())),
+    el('small', {}, f.isFile ? size(f.size) : ''),
+    f.isFile && el('a.btn', { href: fileUrl(id, join(f.name)), download: f.name, title: 'Pobierz', 'aria-label': 'Pobierz ' + f.name }, icon('down')),
+    /\.(zip|tar\.gz|tgz)$/i.test(f.name) && button('', null, 'Rozpakuj', async () => {
+      if (!(await sure('Rozpakować ' + f.name + '?', 'Pliki o tych samych nazwach zostaną nadpisane', 'Rozpakuj', false))) return
+      await api(fileUrl(id, join(f.name)) + '?unpack', { method: 'POST' }); toast('Rozpakowano'); await reload()
+    }),
+    button('', 'pen', '', async () => {
+      const d = await ask('Zmień nazwę ' + f.name, field('Nowa nazwa albo ścieżka', input('to', join(f.name), { required: true })), 'Zmień')
+      if (d) { await api(fileUrl(id, join(f.name)) + '?move=' + encodeURIComponent(d.to), { method: 'POST' }); await reload() }
+    }, { title: 'Zmień nazwę', 'aria-label': 'Zmień nazwę ' + f.name }),
+    button('.bad', 'trash', '', async () => {
+      if (!(await sure('Usunąć ' + f.name + '?', f.isFile ? 'Plik zniknie na stałe' : 'Folder z całą zawartością zniknie na stałe', 'Usuń'))) return
+      await api(fileUrl(id, join(f.name)), { method: 'DELETE' }); await reload()
+    }, { title: 'Usuń', 'aria-label': 'Usuń ' + f.name }))), !items.length && el('div.line.hint', {}, 'Pusty folder. Przeciągnij tu pliki'))
+  const parts = cwd ? cwd.split('/') : []
+  const crumb = (label, depth) => button('.ghost', null, label, () => (cwd = parts.slice(0, depth).join('/'), reload()))
+  const query = el('input', { placeholder: 'Szukaj tekstu we wszystkich plikach', 'aria-label': 'Szukaj w plikach', minLength: 2, required: true })
+  const found = el('div.rows', { hidden: true, style: 'flex:none;max-height:300px;overflow:auto' })
+  pane.append(el('form.bar', { style: 'flex-wrap:nowrap', onsubmit: run(async e => {
+    e.preventDefault()
+    const { hits } = await api(srv(id, 'search?q=' + encodeURIComponent(query.value)))
+    found.hidden = false
+    found.replaceChildren(...hits.length ? hits.map(h => el('div.line', {}, button('.name.ghost', 'file', h.file + ':' + h.line, () => edit(id, h.file, 0)), el('small.raw', { title: h.text }, h.text.slice(0, 80)))) : [el('div.line.hint', {}, 'Nic nie znaleziono')])
+  }) }, query, el('button', {}, 'Szukaj')), found)
+  pane.append(el('div.bar', {},
+    el('div.crumbs', {}, crumb(id, 0), parts.map((p, i) => [el('span', {}, '/'), crumb(p, i + 1)])),
+    button('', 'file', 'Nowy plik', async () => { const d = await ask('Nowy plik', field('Nazwa', input('name', '', { required: true, placeholder: 'notatki.txt' })), 'Utwórz'); if (d) { if (items.some(f => f.name === d.name)) throw new Error('Taki plik już jest'); await api(fileUrl(id, join(d.name)), { method: 'PUT', body: '' }); await reload() } }),
+    button('', 'dir', 'Nowy folder', async () => { const d = await ask('Nowy folder', field('Nazwa', input('name', '', { required: true })), 'Utwórz'); if (d) { await api(fileUrl(id, join(d.name)), { method: 'POST' }); await reload() } }),
+    button('', 'up', 'Wgraj', () => { $('#pick').onchange = run(() => { const files = [...$('#pick').files]; $('#pick').value = ''; return upload(files) }); $('#pick').click() })), rows)
+  pane.ondragover = e => { e.preventDefault(); pane.classList.add('drop') }
+  pane.ondragleave = () => pane.classList.remove('drop')
+  pane.ondrop = run(e => { e.preventDefault(); pane.classList.remove('drop'); return upload([...e.dataTransfer.files]) })
+}
+async function edit(id, path, bytes) {
+  if (bytes > 512 * 1024 || !/\.(ya?ml|properties|txt|json|conf|toml|log|sh|bat|md|cfg|ini|secret)$/i.test(path)) return toast('Edytuję tylko małe pliki tekstowe')
+  const r = await fetch(fileUrl(id, path))
+  if (!r.ok) throw new Error('Nie mogę otworzyć pliku')
+  const text = el('textarea', { id: 'text', spellcheck: false, value: await r.text(), 'aria-label': 'Zawartość pliku' })
+  $('#pane').replaceChildren(el('div.bar', {}, el('h3', {}, path), button('', null, 'Zamknij', () => go(route)),
+    button('.main', null, 'Zapisz', async () => { await api(fileUrl(id, path), { method: 'PUT', body: text.value }); toast('Zapisano') })), text)
+}
+
+const configFile = {}
+TABS.config = async (pane, id) => {
+  const { files } = await api(srv(id, 'config'))
+  if (!files.length) return pane.append(el('p.hint', {}, 'Nie ma jeszcze configów. Uruchom serwer raz, to je stworzy'))
+  const file = files.includes(configFile[id]) ? configFile[id] : files[0]
+  const { fields } = await api(srv(id, 'config?file=' + encodeURIComponent(file)))
+  const changes = new Map()
+  const status = el('span.grow'), savebar = el('div.savebar', { hidden: true }, status,
+    button('', null, 'Cofnij', () => go(route)),
+    button('.main', null, 'Zapisz', async () => {
+      await post(srv(id, 'config'), { file, changes: Object.fromEntries(changes) })
+      toast('Zapisano, zadziała po restarcie serwera'); await refresh(); await go(route)
+    }))
+  const control = f => {
+    const label = f.label || f.name
+    let input_
+    if (f.type === 'bool' || f.options?.join() === 'true,false') input_ = toggle('', f.value === 'true', { 'aria-label': label })
+    else if (f.options) { input_ = select('', f.options.includes(f.value) ? f.options : [f.value, ...f.options]); input_.value = f.value; input_.setAttribute('aria-label', label) }
+    else input_ = input('', f.value, { inputMode: f.type === 'number' ? 'decimal' : 'text', 'aria-label': label })
+    input_.oninput = () => {
+      const value = input_.type === 'checkbox' ? String(input_.checked) : input_.value
+      value === f.value ? changes.delete(f.key) : changes.set(f.key, value)
+      input_.closest('.field').classList.toggle('changed', value !== f.value)
+      savebar.hidden = !changes.size
+      status.textContent = 'Zmienione pola: ' + changes.size
+    }
+    return el('div.field', {}, el('div', {}, el('b', {}, label), el('small', {}, [f.label && f.name, f.comment].filter(Boolean).join('. '))), input_)
+  }
+  const groups = new Map()
+  for (const f of fields) { if (!groups.has(f.group)) groups.set(f.group, []); groups.get(f.group).push(f) }
+  const list = el('div.groups', {}, [...groups].map(([name, items]) => el('details.group_', { open: groups.size <= 8 && name !== 'Pozostałe' }, el('summary', {}, name || 'Ogólne', el('small', {}, String(items.length))), items.map(control))))
+  const search = input('', '', { placeholder: 'Szukaj ustawienia', 'aria-label': 'Szukaj ustawienia', oninput: e => {
+    const q = e.target.value.toLowerCase()
+    for (const group of list.children) {
+      let shown = 0
+      for (const row of group.querySelectorAll('.field')) { row.hidden = q && !row.textContent.toLowerCase().includes(q); if (!row.hidden) shown++ }
+      group.hidden = !shown
+      if (q) group.open = true
+    }
+  } })
+  pane.append(
+    el('div.files', {}, files.map(name => button(name === file ? '.on' : '', null, name, () => { configFile[id] = name; return go(route) }))),
+    file === 'velocity.toml' ? el('p.hint', {}, 'Listę serwerów ustawiasz w zakładce Sieć') : '',
+    search, fields.length ? list : el('p.hint', {}, 'W tym pliku nie ma prostych ustawień, edytuj go w Plikach'), savebar)
+}
+
+TABS.settings = (pane, id) => {
+  const s = current()
+  const form = el('form.form', { onsubmit: run(async e => {
+    e.preventDefault()
+    const f = e.target.elements
+    await post(srv(id, 'settings'), { ram: f.ram.value, version: f.version.value, java: f.java.value.trim(), autostart: f.autostart.checked, autorestart: f.autorestart.checked, backupAt: f.backupAt.value, restartAt: f.restartAt.value, keep: f.keep.value, every: f.every?.value, commands: f.commands?.value, quick: f.quick?.value, welcome: f.welcome?.value })
+    toast('Zapisane, zadziała od następnego startu'); await refresh()
+  }) },
+    el('h3', {}, 'Panel i harmonogram'),
+    field('RAM', input('ram', s.ram, { required: true })),
+    field('Wersja (po zmianie kliknij Instaluj)', input('version', s.version)),
+    field('Java (puste = domyślna)', input('java', s.java, { placeholder: 'java' })),
+    el('div.two', {}, field('Codzienny backup o', input('backupAt', s.backupAt, { type: 'time' })), field('Codzienny restart o', input('restartAt', s.restartAt, { type: 'time' }))),
+    field('Ile automatycznych backupów trzymać', input('keep', s.keep, { type: 'number', min: 1, max: 100 })),
+    can('console') && [field('Komendy co ile minut (0 = wyłączone)', input('every', s.every, { type: 'number', min: 0, max: 1440 })),
+      field('Komendy po kolei, jedna w linii, np. say Wejdź na Discorda', el('textarea', { name: 'commands', rows: 3 }, s.commands)),
+      field('Twoje przyciski w konsoli, jedna komenda w linii', el('textarea', { name: 'quick', rows: 3 }, s.quick)),
+      field('Powitanie nowego gracza ({nick} to jego nick)', input('welcome', s.welcome, { maxLength: 200 }))],
+    el('label.c', {}, toggle('autostart', s.autostart), 'Włączaj razem z panelem'),
+    el('label.c', {}, toggle('autorestart', s.autorestart), 'Uruchom ponownie po awarii'),
+    el('div', {}, el('button.main', {}, 'Zapisz')))
+  pane.append(...[form, s.preset !== 'velocity' && can('files') && looks(id),
+    el('div.bar', {}, button('', 'box', 'Backup tego serwera', async () => { toast('Robię backup'); await post(srv(id, 'backup')); toast('Backup gotowy') }),
+      isAdmin() && s.preset !== 'wlasny' && button('', 'loop', s.update ? 'Anuluj aktualizację do ' + s.update : 'Aktualizuj, gdy pusty', async () => {
+        if (s.update) await post(srv(id, 'update'), { version: '' })
+        else {
+          const { versions } = await api('/api/versions?preset=' + s.preset)
+          const answer = await ask('Aktualizacja ' + id, [el('p.hint', {}, 'Gdy nikogo nie będzie, panel zrobi backup, zmieni wersję i uruchomi serwer z powrotem'), field('Wersja', select('version', versions))], 'Zaplanuj')
+          if (!answer) return
+          await post(srv(id, 'update'), { version: answer.version })
+        }
+        toast('Zapisane'); await refresh(); go(route)
+      }),
+      isAdmin() && button('', 'down', 'Eksportuj dla kolegi', async () => {
+        if (!(await sure('Eksportować ' + id + '?', 'Plik ma cały serwer razem z hasłami i kluczami z configów. Dawaj go tylko komuś zaufanemu.', 'Eksportuj', false))) return
+        toast('Pakuję serwer'); await post(srv(id, 'backup'))
+        const newest = (await api('/api/backups')).backups.filter(b => b.id === id).sort((a, b) => b.at - a.at)[0]
+        el('a', { href: '/api/backups/' + encodeURIComponent(newest.name), download: newest.name }).click()
+      })),
+    isAdmin() && s.preset !== 'velocity' && el('div.danger-zone', {}, el('div', {}, el('h3', {}, 'Nowy świat'), el('p', {}, 'Najpierw robi backup, potem kasuje świat. Serwer musi być wyłączony')),
+      button('.bad', 'loop', 'Nowy świat', async () => {
+        if (!(await sure('Zacząć ' + id + ' od nowego świata?', 'Stary świat zostanie tylko w backupie', 'Kasuj świat'))) return
+        toast('Robię backup'); await post(srv(id, 'reset')); toast('Gotowe, nowy świat powstanie przy starcie')
+      })),
+    el('div.danger-zone', {}, el('div', {}, el('h3', {}, 'Usuń serwer'), el('p', {}, 'Trafi do kosza, możesz go przywrócić')),
+      button('.bad', 'trash', 'Usuń', async () => {
+        if (!(await sure('Usunąć ' + id + '?', 'Serwer musi być wyłączony', 'Do kosza'))) return
+        await post(srv(id, 'delete')); await refresh(); go({ view: 'home' })
+      }))].filter(Boolean))
+}
+
+// ---- ikona i opis na liscie serwerow ----
+
+const COLORS = ['#000', '#00a', '#0a0', '#0aa', '#a00', '#a0a', '#fa0', '#aaa', '#555', '#55f', '#5f5', '#5ff', '#f55', '#f5f', '#ff5', '#fff']
+function colored(text) {
+  let color = '#aaa', bold = false
+  return text.split(/([&§][0-9a-fk-or])/i).map(part => {
+    const code = /^[&§](.)$/.exec(part)?.[1].toLowerCase()
+    if (!code) return el('span', { style: `color:${color};font-weight:${bold ? 700 : 400}` }, part)
+    const i = '0123456789abcdef'.indexOf(code)
+    if (i >= 0) { color = COLORS[i]; bold = false } else if (code === 'l') bold = true; else if (code === 'r') { color = '#aaa'; bold = false }
+    return ''
+  })
+}
+function looks(id) {
+  const preview = el('div', { style: 'white-space:pre-wrap;font:14px var(--mono)' })
+  const icon_ = el('img', { width: 64, height: 64, alt: 'Ikona serwera', src: fileUrl(id, 'server-icon.png') + '?t=' + Date.now(), style: 'image-rendering:pixelated;flex:none', onerror: () => icon_.style.visibility = 'hidden' })
+  const motd = el('input', { placeholder: '&6Mój serwer &7survival', maxLength: 120, 'aria-label': 'Opis serwera (MOTD)', oninput: () => preview.replaceChildren(...colored(motd.value)) })
+  if (can('settings')) run(async () => {
+    const { fields } = await api(srv(id, 'config?file=server.properties'))
+    motd.value = (fields.find(f => f.key === 'motd')?.value || '').replace(/\\u00a7/gi, '&').replace(/§/g, '&'); motd.oninput()
+  })()
+  const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: run(async () => {
+    const image = await createImageBitmap(file.files[0]), canvas = el('canvas', { width: 64, height: 64 })
+    canvas.getContext('2d').drawImage(image, 0, 0, 64, 64)
+    const png = await new Promise(r => canvas.toBlob(r, 'image/png'))
+    await api(fileUrl(id, 'server-icon.png'), { method: 'PUT', body: png })
+    icon_.src = fileUrl(id, 'server-icon.png') + '?t=' + Date.now(); icon_.style.visibility = ''; toast('Ikona zapisana, zadziała po restarcie')
+  }) })
+  return el('div.form', {}, el('h3', {}, 'Wygląd na liście serwerów'),
+    el('div', { style: 'display:flex;gap:12px;padding:12px;background:#111;border-radius:8px' }, icon_, preview),
+    el('div.bar', {}, button('', 'down', 'Wybierz ikonę', () => file.click()), file),
+    can('settings') && [field('Opis (kolory: &6 złoty, &a zielony, &l pogrubienie)', motd),
+      el('div', {}, button('.main', null, 'Zapisz opis', async () => {
+        await post(srv(id, 'config'), { file: 'server.properties', changes: { motd: motd.value.replace(/&(?=[0-9a-fk-or])/gi, '§') } }); toast('Opis zapisany, zadziała po restarcie')
+      }))])
+}
+
+// ---- strony admina ----
+
+const page = (view, title, ...actions) => view.append(el('div.bar', {}, el('h2', {}, title), ...actions))
+const rowsOr = (items, empty, make) => el('div.rows', {}, items.length ? items.map(make) : el('div.line.hint', {}, empty))
+
+function importServer() {
+  const file = el('input', { type: 'file', accept: '.gz,.tgz', onchange: run(async () => {
+    const answer = await ask('Importuj serwer', [el('p.hint', {}, 'Pluginy i .jar z tego pliku będą działać na twoim komputerze. Importuj tylko od zaufanej osoby.'), field('Nazwa serwera', input('name', '', { maxLength: 40 }))], 'Importuj')
+    if (!answer) return
+    toast('Wgrywam'); await api('/api/import?name=' + encodeURIComponent(answer.name), { method: 'POST', body: file.files[0] })
+    await refresh(); go({ view: 'server', id: answer.name }); toast('Zaimportowany')
+  }) })
+  file.click()
+}
+VIEWS.backups = async view => {
+  const { backups } = await api('/api/backups')
+  page(view, 'Backupy', isAdmin() && button('', 'up', 'Importuj serwer', importServer), button('.main', 'box', 'Backup wszystkiego', backupAll))
+  view.append(rowsOr(backups, 'Nie ma jeszcze backupów', b => el('div.line', {}, el('span.grow', {}, b.id), el('small', {}, when(b.at)), el('small', {}, size(b.size)),
+    el('a.btn', { href: '/api/backups/' + encodeURIComponent(b.name), download: b.name, title: 'Pobierz', 'aria-label': 'Pobierz' }, icon('down')),
+    button('', 'loop', 'Przywróć', async () => {
+      if (!(await sure('Przywrócić ' + b.id + '?', 'Obecny serwer trafi do kosza, a na jego miejsce wejdzie backup z ' + when(b.at), 'Przywróć'))) return
+      await post('/api/backups/' + encodeURIComponent(b.name) + '/restore'); toast('Przywrócono'); await refresh()
+    }),
+    button('.bad', 'trash', '', async () => { if (await sure('Usunąć backup?', b.name, 'Usuń')) { await api('/api/backups/' + encodeURIComponent(b.name), { method: 'DELETE' }); go(route) } }, { title: 'Usuń', 'aria-label': 'Usuń backup' }))))
+}
+
+VIEWS.network = view => {
+  page(view, 'Sieć')
+  const proxies = servers.filter(s => s.preset === 'velocity')
+  if (!proxies.length) return view.append(el('div.empty', {}, block('velocity'), 'Utwórz serwer Velocity, a panel sam podłączy pod niego twoje serwery', button('.main', 'plus', 'Nowy serwer', newServer)))
+  view.append(...proxies.map(network))
+}
+// drzewko: proxy u gory, pod nim serwery; klikniecie podlacza albo odlacza
+function network(proxy) {
+  let chosen = [...proxy.network?.servers || []]
+  const online = toggle('online', proxy.network?.online !== false), auto = toggle('auto', proxy.network?.auto !== false)
+  const warn = el('p.warn', {}, 'Bez premium każdy może wejść pod dowolnym nickiem. Zainstaluj na serwerach plugin logowania, np. AuthMe')
+  online.onchange = () => warn.hidden = online.checked
+  online.onchange()
+  const nodes = el('div.nodes')
+  const draw = () => nodes.replaceChildren(...servers.filter(s => s.preset !== 'velocity').map(s => {
+    const ok = PROXIED.includes(s.preset) && (!s.proxy || s.proxy === proxy.id), at = chosen.indexOf(s.id)
+    return el('div.node' + (at >= 0 ? '.on' : ''), {},
+      el('button.pickme', { type: 'button', disabled: !ok, 'aria-pressed': at >= 0, onclick: () => { at >= 0 ? chosen.splice(at, 1) : chosen.push(s.id); draw() } },
+        block(s.preset), el('b', {}, s.id), el('small', {}, !PROXIED.includes(s.preset) ? 'potrzebny Paper lub Purpur' : !ok ? 'za ' + s.proxy : at === 0 ? 'tu wchodzą gracze' : at > 0 ? 'podłączony' : 'kliknij, by podłączyć')),
+      at > 0 && button('.ghost', null, 'Ustaw jako wejście', () => { chosen.unshift(...chosen.splice(at, 1)); draw() }))
+  }))
+  draw()
+  return el('section.net', {},
+    el('div.hub', {}, block('velocity'), el('div', {}, el('b', {}, proxy.id), el('small', {}, 'gracze łączą się na port ' + (proxy.port || 25565)))),
+    nodes,
+    el('div.bar', {}, el('label.c', {}, online, 'Tylko konta premium'), el('label.c', { style: 'margin-right:auto' }, auto, 'Nowe serwery dołączają same'),
+      button('.main', 'net', 'Połącz i zapisz', async () => {
+        await post('/api/network', { proxy: proxy.id, servers: chosen, online: online.checked, auto: auto.checked })
+        toast('Połączone. Zrestartuj proxy i podłączone serwery'); await refresh(); go(route)
+      })),
+    warn)
+}
+
+// okno uprawnien: rola, co wolno i na ktorych serwerach
+async function accessDialog(title, user, extra = []) {
+  const role = select('role', ['mod', 'admin'], user.role)
+  const detail = el('div.detail', {},
+    el('h3', {}, 'Co wolno'), Object.entries(PERM_NAMES).map(([key, [label, hint]]) => check('p_' + key, user.perms.includes(key), label, hint)),
+    el('h3', {}, 'Na których serwerach'), check('all', user.servers === '*', 'Wszystkie, także przyszłe'),
+    el('div.pick', {}, servers.map(s => check('s_' + s.id, user.servers === '*' || user.servers.includes(s.id), s.id))))
+  role.onchange = () => detail.hidden = role.value === 'admin'
+  role.onchange()
+  const d = await ask(title, [extra, field('Rola (admin może wszystko)', role), detail])
+  if (!d) return null
+  return { username: d.username, password: d.password, role: d.role, perms: Object.keys(PERM_NAMES).filter(k => d['p_' + k]), servers: d.all ? '*' : servers.filter(s => d['s_' + s.id]).map(s => s.id) }
+}
+VIEWS.users = async view => {
+  const { users } = await api('/api/users')
+  const url = name => '/api/users/' + encodeURIComponent(name)
+  page(view, 'Użytkownicy', button('.main', 'plus', 'Dodaj użytkownika', async () => {
+    const d = await accessDialog('Nowy użytkownik', { role: 'mod', perms: ['console', 'power', 'players'], servers: '*' },
+      [field('Nazwa', input('username', '', { required: true, autocomplete: 'off' })), field('Hasło (co najmniej 8 znaków)', input('password', '', { type: 'password', required: true, autocomplete: 'new-password' }))])
+    if (d) { await post('/api/users', d); go(route) }
+  }))
+  view.append(rowsOr(users, '', u => {
+    const own = u.name === me.name
+    const what = u.role === 'admin' ? ['wszystko'] : u.perms.map(p => PERM_NAMES[p][0])
+    return el('div.line.user', {}, head(u.name, u.color),
+      el('div.grow', {}, el('i.dot' + (u.online ? '.on' : ''), { title: u.online ? 'Teraz w panelu' : 'Nieobecny', style: 'display:inline-block;margin-right:6px' }), el('b', {}, u.name + (own ? ' (ty)' : '')), u.about && el('small', {}, ' ' + u.about), u.suspended && el('span.chip', {}, 'zawieszony'),
+        el('div.chips', {}, el('span.chip' + (u.role === 'admin' ? '.moon' : ''), {}, u.role), what.map(w => el('span.chip', {}, w)), u.servers !== '*' && el('span.chip', {}, 'serwery: ' + (u.servers.join(', ') || 'żadne')))),
+      button('', 'list', 'Historia', async () => {
+        const { entries } = await api('/api/journal?user=' + encodeURIComponent(u.name))
+        await ask('Historia: ' + u.name, el('div', { style: 'max-height:50vh;overflow:auto' }, entries.length ? entries.map(e => el('p.hint', {}, when(e.at) + ' ' + e.what)) : el('p.hint', {}, 'Nic jeszcze nie zrobił')), 'OK')
+      }),
+      !own && [button('', null, u.suspended ? 'Odwieś' : 'Zawieś', async () => { await post(url(u.name), { suspended: !u.suspended }); toast('Zapisane'); go(route) }),
+      button('', 'users', 'Uprawnienia', async () => {
+        const d = await accessDialog('Uprawnienia: ' + u.name, u)
+        if (d) { await post(url(u.name), d); toast('Zapisano uprawnienia'); go(route) }
+      }), button('', null, 'Hasło', async () => {
+        const d = await ask('Nowe hasło dla ' + u.name, field('Hasło', input('password', '', { type: 'password', required: true, autocomplete: 'new-password' })))
+        if (d) { await post(url(u.name), d); toast('Hasło zmienione') }
+      }), button('.bad', 'trash', '', async () => { if (await sure('Usunąć ' + u.name + '?', 'Straci dostęp od razu', 'Usuń')) { await api(url(u.name), { method: 'DELETE' }); go(route) } }, { title: 'Usuń', 'aria-label': 'Usuń ' + u.name })])
+  }))
+}
+
+VIEWS.journal = async view => {
+  const { entries } = await api('/api/journal')
+  page(view, 'Dziennik')
+  view.append(rowsOr(entries, 'Nic się jeszcze nie działo', e => el('div.line', {}, el('small', {}, when(e.at)), el('small', {}, e.who), el('span.grow', { title: e.what }, e.what))))
+}
+
+VIEWS.chat = async view => {
+  const box = el('div.rows', { style: 'overflow:auto' })
+  const text = el('input', { placeholder: 'Napisz do ekipy', maxLength: 500, 'aria-label': 'Wiadomość' })
+  let last = ''
+  const draw = async () => {
+    const { messages } = await api('/api/chat')
+    const key = String(messages.at(-1)?.at)
+    if (key === last) return
+    last = key
+    box.replaceChildren(...messages.length ? messages.map(m => el('div.line', {}, head(m.who, m.color), el('b', {}, m.who), el('span.raw', { style: 'flex:1;overflow-wrap:anywhere' }, m.text), el('small', {}, when(m.at)))) : [el('div.line.hint', {}, 'Jeszcze nikt nic nie napisał')])
+    box.scrollTop = box.scrollHeight
+  }
+  page(view, 'Czat ekipy')
+  view.append(box, el('form.bar', { style: 'flex-wrap:nowrap', onsubmit: run(async e => { e.preventDefault(); if (!text.value.trim()) return; await post('/api/chat', { text: text.value }); text.value = ''; await draw() }) }, text, el('button.main', {}, 'Wyślij')))
+  await draw()
+  const timer = setInterval(run(() => box.isConnected ? draw() : clearInterval(timer)), 3000)
+}
+
+VIEWS.bans = async view => {
+  page(view, 'Bany')
+  if (!can('players')) return view.append(el('p.hint', {}, 'Nie masz uprawnień do graczy'))
+  const { bans, servers: online } = await api('/api/bans')
+  const nick = input('nick', '', { placeholder: 'Nick', maxLength: 17, required: true, 'aria-label': 'Nick' })
+  const reason = input('reason', '', { placeholder: 'Powód', maxLength: 200, 'aria-label': 'Powód' })
+  const server = select('server', online)
+  const time = el('select', { 'aria-label': 'Czas bana' }, [['0', 'na zawsze'], ['60', '1 godzina'], ['1440', '1 dzień'], ['10080', '7 dni'], ['43200', '30 dni']].map(([value, label]) => el('option', { value }, label)))
+  view.append(
+    online.length ? el('form.bar', { onsubmit: run(async e => {
+      e.preventDefault()
+      await post(srv(server.value, 'players'), { action: 'ban', name: nick.value.trim(), text: reason.value, minutes: time.value })
+      toast('Zbanowano ' + nick.value); setTimeout(() => go(route), 1500)
+    }) }, nick, reason, server, time, el('button.bad', {}, 'Zbanuj')) : el('p.hint', {}, 'Banować można, gdy działa jakiś serwer'),
+    rowsOr(bans, 'Nikt nie jest zbanowany', b => el('div.line', {}, head(b.name || '?'), el('span.grow', {}, b.name + (b.reason ? ', ' + b.reason : '')),
+      el('small', {}, `${b.server} ${b.created.slice(0, 10)}`), b.until ? el('small', {}, 'do ' + when(b.until)) : null,
+      button('', null, 'Odbanuj', async () => {
+        if (!(await sure('Odbanować ' + b.name + '?', 'Serwer: ' + b.server, 'Odbanuj', false))) return
+        await post(srv(b.server, 'players'), { action: 'pardon', name: b.name }); toast('Odbanowano'); setTimeout(() => go(route), 1500)
+      }))))
+  online.length && view.lastChild.previousSibling.querySelectorAll('input,select').forEach(i => i.style.width = 'auto')
+}
+
+VIEWS.trash = async view => {
+  const { trash } = await api('/api/trash')
+  page(view, 'Kosz')
+  view.append(rowsOr(trash, 'Kosz jest pusty', t => el('div.line', {}, el('span.grow', {}, t.id), el('small', {}, when(t.at)),
+    button('', 'loop', 'Przywróć', async () => { await post('/api/trash/' + encodeURIComponent(t.name) + '/restore'); toast('Przywrócono'); await refresh(); go(route) }),
+    button('.bad', 'trash', 'Na zawsze', async () => { if (await sure('Usunąć ' + t.id + ' na zawsze?', 'Tego nie da się cofnąć', 'Usuń na zawsze')) { await api('/api/trash/' + encodeURIComponent(t.name), { method: 'DELETE' }); go(route) } }))))
+}
+
+VIEWS.account = view => {
+  page(view, 'Moje konto')
+  view.append(el('p.hint', {}, `${me.name}, rola: ${me.role}`), el('form.form', { onsubmit: run(async e => {
+    e.preventDefault()
+    await post('/api/password', { old: e.target.elements.old.value, password: e.target.elements.password.value })
+    e.target.reset(); toast('Hasło zmienione')
+  }) },
+    field('Obecne hasło', input('old', '', { type: 'password', required: true, autocomplete: 'current-password' })),
+    field('Nowe hasło', input('password', '', { type: 'password', required: true, autocomplete: 'new-password' })),
+    el('div', {}, el('button.main', {}, 'Zmień hasło'))))
+  if (isAdmin()) view.append(el('form.form', { onsubmit: run(async e => {
+    e.preventDefault()
+    showName((await post('/api/name', { name: e.target.elements.name.value })).name); toast('Nazwa zmieniona')
+  }) },
+    field('Nazwa panelu', input('name', document.title, { maxLength: 30 })),
+    el('div', {}, el('button.main', {}, 'Zmień nazwę'))))
+  view.append(el('form.form', { onsubmit: run(async e => {
+    e.preventDefault()
+    await post('/api/profile', { color: e.target.elements.color.value, about: e.target.elements.about.value }); me = await api('/api/me'); toast('Zapisane')
+  }) },
+    el('h3', {}, 'Twój profil'),
+    field('Opis obok nazwy', input('about', me.about, { maxLength: 80 })),
+    field('Kolor awatara', (() => { const s = el('select', { name: 'color' }, [['', 'domyślny'], ['#f2dfa4', 'żółty'], ['#8fd6a5', 'zielony'], ['#8ec5ff', 'niebieski'], ['#f5a9b8', 'różowy'], ['#c9b6ff', 'fioletowy'], ['#ffb86b', 'pomarańczowy']].map(([value, label]) => el('option', { value }, label))); s.value = me.color; return s })()),
+    el('div', {}, el('button.main', {}, 'Zapisz profil'))),
+  el('div.form', {}, el('h3', {}, 'Wygląd i język'), el('div.bar', {},
+    button('', null, localStorage.theme === 'light' ? 'Ciemny motyw' : 'Jasny motyw', () => { localStorage.theme = localStorage.theme === 'light' ? '' : 'light'; document.documentElement.classList.toggle('light', localStorage.theme === 'light'); go(route) }),
+    button('', null, localStorage.lang === 'en' ? 'Polski' : 'English', () => { localStorage.lang = localStorage.lang === 'en' ? 'pl' : 'en'; location.reload() }))),
+  isAdmin() && el('div.form', {}, el('h3', {}, 'Aktualizacja McPanela'), el('div', {}, button('', 'loop', 'Aktualizuj panel', async () => {
+    if (!(await sure('Zaktualizować panel?', 'Pobierze nową wersję z GitHuba. Serwery muszą być wyłączone.', 'Aktualizuj', false))) return
+    toast((await post('/api/selfupdate')).message)
+  }))))
+  view.append(el('div.form', {}, el('h3', {}, 'Panel na telefonie'),
+    el('p.hint', {}, 'Otwórz panel w przeglądarce telefonu i z menu wybierz „Dodaj do ekranu głównego”'),
+    el('h3', {}, 'Kod z telefonu przy logowaniu'),
+    el('p.hint', {}, me.totp ? 'Włączony' : 'Dodatkowe zabezpieczenie, potrzebna apka np. Google Authenticator'),
+    el('div', {}, button('', null, me.totp ? 'Wyłącz kod' : 'Włącz kod', async () => {
+      if (me.totp) {
+        const answer = await ask('Wyłączyć kod?', field('Hasło', input('password', '', { type: 'password' })), 'Wyłącz')
+        if (!answer) return
+        await post('/api/totp', { action: 'off', password: answer.password })
+      } else {
+        const { secret } = await post('/api/totp', { action: 'start' })
+        const answer = await ask('Włącz kod', [el('p.hint', {}, 'W apce wybierz „Wpisz klucz konfiguracji”, typ: czasowy, i przepisz:'),
+          el('p', { style: 'font:16px var(--mono);overflow-wrap:anywhere' }, secret.match(/.{4}/g).join(' ')), field('6 cyfr z apki', input('code', '', { inputMode: 'numeric', maxLength: 7 }))], 'Włącz')
+        if (!answer) return
+        await post('/api/totp', { action: 'on', code: answer.code })
+      }
+      me = await api('/api/me'); toast('Zapisane'); go(route)
+    }))))
+  if (isAdmin()) run(async () => {
+    const { dir } = await api('/api/copydir')
+    view.append(el('form.form', { onsubmit: run(async e => { e.preventDefault(); await post('/api/copydir', { dir: e.target.elements.dir.value }); toast('Zapisane') }) },
+      field('Druga kopia backupów (folder na innym dysku, puste = wyłączone)', input('dir', dir, { placeholder: 'D:\\backupy' })),
+      el('div', {}, el('button.main', {}, 'Zapisz'))))
+  })()
+  if (isAdmin()) view.append(el('div.form', {}, el('h3', {}, 'Kolor panelu'), el('div.bar', {},
+    ['#f2dfa4', '#8fd6a5', '#8ec5ff', '#f5a9b8', '#c9b6ff', '#ffb86b'].map(color => el('button', { type: 'button', 'aria-label': 'Kolor ' + color, style: `background:${color};width:38px;height:38px`, onclick: run(async () => {
+      await post('/api/color', { color }); showName(document.title, color)
+    }) })))))
+  if (isAdmin()) run(async () => {
+    const { url } = await api('/api/discord')
+    view.append(el('form.form', { onsubmit: run(async e => {
+      e.preventDefault()
+      await post('/api/discord', { url: e.target.elements.url.value }); toast('Zapisane')
+    }) },
+      field('Powiadomienia na Discord (adres webhooka, puste = wyłączone)', input('url', url, { type: 'password', autocomplete: 'off' })),
+      el('div', {}, el('button.main', {}, 'Zapisz'))))
+  })()
+}
+
+let resizing
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!$('#login').hidden) scene($('#sky')); const c = $('.hero canvas'); if (c) scene(c) }, 150) })
+enter().catch(showLogin)
+</script>
+</body>
+</html>
