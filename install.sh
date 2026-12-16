@@ -24,4 +24,4 @@ WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
 systemctl enable --now mcpanel
-echo "Gotowe. Panel: http://localhost:8090  (logi: journalctl -u mcpanel -f)"
+echo "Gotowe. Panel: http://localhost:8080  (logi: journalctl -u mcpanel -f)"

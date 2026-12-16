@@ -12,7 +12,7 @@ const { spawn, execFile } = require('child_process')
 const conf = require('./config')
 const { velocityToml, paperGlobal } = require('./network')
 
-const PORT = Number(process.env.PORT || 8090)
+const PORT = Number(process.env.PORT || 8080)
 const ROOT = path.resolve(process.env.SERVERS || path.join(__dirname, 'serwery'))
 const DATA = path.resolve(process.env.DATA || path.join(__dirname, 'dane'))
 const BACKUPS = path.join(DATA, 'backupy')

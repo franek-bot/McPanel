@@ -15,7 +15,7 @@ Zgubiony telefon z kodem: usuń pole `totp` swojego konta w `dane/uzytkownicy.js
 
 1. Na GitHubie kliknij **Code → Download ZIP** i rozpakuj.
 2. Kliknij dwa razy `START.bat`. Jeśli nie ma Node.js, zainstaluje go; potem uruchom `START.bat` jeszcze raz.
-3. Wejdź na http://localhost:8090 i załóż konto. Tam też wybierasz nazwę panelu (domyślnie McPanel).
+3. Wejdź na http://localhost:8080 i załóż konto. Tam też wybierasz nazwę panelu (domyślnie McPanel).
 
 ## Linux (Ubuntu / Debian)
 
@@ -25,15 +25,15 @@ cd McPanel
 sudo sh install.sh
 ```
 
-Pierwsze konto można założyć tylko z komputera, na którym działa panel. Jeśli serwer nie ma ekranu, zrób tunel ze swojego komputera i otwórz http://localhost:8090:
+Pierwsze konto można założyć tylko z komputera, na którym działa panel. Jeśli serwer nie ma ekranu, zrób tunel ze swojego komputera i otwórz http://localhost:8080:
 
 ```sh
-ssh -L 8090:localhost:8090 login@adres-serwera
+ssh -L 8080:localhost:8080 login@adres-serwera
 ```
 
 ## Dostęp z sieci i z internetu
 
-W sieci domowej: `http://ADRES-KOMPUTERA:8090`. Nie przekierowuj portu 8090 na routerze, bo to HTTP bez szyfrowania. Do internetu włącz HTTPS: włóż `https.key` i `https.cert` do folderu `dane`, uruchom panel ponownie i przekieruj port 8443.
+W sieci domowej: `http://ADRES-KOMPUTERA:8080`. Nie przekierowuj portu 8080 na routerze, bo to HTTP bez szyfrowania. Do internetu włącz HTTPS: włóż `https.key` i `https.cert` do folderu `dane`, uruchom panel ponownie i przekieruj port 8443.
 
 ## Aktualizacja
 
